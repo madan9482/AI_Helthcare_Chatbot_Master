@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Diagnosis Result - Healthcare Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1em;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 700px;
+            padding: 2em;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2em;
+        }
+        .header h1 {
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 0.5em;
+        }
+        .result-card {
+            background: linear-gradient(135deg, #e7f3ff 0%, #f0e7ff 100%);
+            border: 2px solid #667eea;
+            border-radius: 12px;
+            padding: 2em;
+            margin-bottom: 2em;
+        }
+        .disease-title {
+            font-size: 2.2em;
+            color: #667eea;
+            margin-bottom: 1.5em;
+            text-align: center;
+        }
+        .result-item {
+            margin-bottom: 1.5em;
+        }
+        .result-item strong {
+            color: #667eea;
+            display: block;
+            margin-bottom: 0.5em;
+            font-size: 1.05em;
+        }
+        .confidence-section {
+            background: white;
+            padding: 1em;
+            border-radius: 8px;
+        }
+        .confidence-bar {
+            background: #ddd;
+            height: 12px;
+            border-radius: 6px;
+            overflow: hidden;
+            margin: 0.8em 0;
+        }
+        .confidence-fill {
+            background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+            height: 100%;
+            transition: width 0.5s ease;
+        }
+        .confidence-text {
+            text-align: center;
+            color: #667eea;
+            font-weight: bold;
+            font-size: 1.3em;
+        }
+        .symptom-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.6em;
+        }
+        .symptom-tag {
+            background: white;
+            border: 2px solid #667eea;
+            color: #667eea;
+            padding: 0.5em 1em;
+            border-radius: 20px;
+            font-size: 0.9em;
+            font-weight: 500;
+        }
+        .symptom-tag.selected {
+            background: #667eea;
+            color: white;
+        }
+        .precautions-box {
+            background: #fff9e6;
+            border-left: 5px solid #ffc107;
+            padding: 1.5em;
+            border-radius: 8px;
+            margin-bottom: 2em;
+        }
+        .precautions-box h3 {
+            color: #ff9800;
+            margin-bottom: 1em;
+            font-size: 1.2em;
+        }
+        .precautions-box ul {
+            list-style: none;
+            padding: 0;
+        }
+        .precautions-box li {
+            padding: 0.6em 0 0.6em 1.8em;
+            position: relative;
+            color: #333;
+            line-height: 1.5;
+        }
+        .precautions-box li:before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #ff9800;
+            font-weight: bold;
+            font-size: 1.2em;
+        }
+        .buttons {
+            display: flex;
+            gap: 1em;
+            margin-top: 2em;
+        }
+        button {
+            flex: 1;
+            padding: 1em;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        a {
+            text-decoration: none;
+        }
+        .empty-state {
+            text-align: center;
+            padding: 2em;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>🏥 Diagnosis Result</h1>
+        </div>
+
+        {% if result %}
+            <div class="result-card">
+                <div class="disease-title">{{ result.disease }}</div>
+                
+                <div class="result-item">
+                    <strong>Confidence Level</strong>
+                    <div class="confidence-section">
+                        <div class="confidence-bar">
+                            <div class="confidence-fill" style="width: {{ result.confidence * 100 }}%"></div>
+                        </div>
+                        <div class="confidence-text">{{ '%.1f'|format(result.confidence * 100) }}%</div>
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <strong>Your Selected Symptoms:</strong>
+                    <div class="symptom-list">
+                        {% if result.symptoms_present %}
+                            {% for sym in result.symptoms_present %}
+                                <span class="symptom-tag selected">{{ sym.replace('_', ' ') }}</span>
+                            {% endfor %}
+                        {% else %}
+                            <em>No symptoms selected</em>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="result-item">
+                    <strong>Common Symptoms of {{ result.disease }}:</strong>
+                    <div class="symptom-list">
+                        {% for sym in result.symptoms_given %}
+                            <span class="symptom-tag">{{ sym.replace('_', ' ') }}</span>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            <div class="precautions-box">
+                <h3>⚠️ Recommended Precautions</h3>
+                <ul>
+                    {% for precaution in result.precautions %}
+                        <li>{{ precaution }}</li>
+                    {% endfor %}
+                </ul>
+            </div>
+
+            <div class="buttons">
+                <a href="{{ url_for('describe_symptoms') }}">
+                    <button class="btn-primary">🔄 Check Again</button>
+                </a>
+                <a href="{{ url_for('chat_reset') }}">
+                    <button class="btn-secondary">💬 Try Chat Mode</button>
+                </a>
+            </div>
+        {% else %}
+            <div class="empty-state">
+                <p>No diagnosis available. Please select some symptoms first.</p>
+                <a href="{{ url_for('describe_symptoms') }}">
+                    <button class="btn-primary" style="width: 200px; padding: 1em; margin-top: 1em;">↩️ Go Back</button>
+                </a>
+            </div>
+        {% endif %}
+    </div>
+</body>
+</html>

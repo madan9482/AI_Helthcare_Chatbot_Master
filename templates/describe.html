@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Describe Your Symptoms - Healthcare Chatbot</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 1em;
+        }
+        .container {
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            width: 100%;
+            max-width: 700px;
+            padding: 2em;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 2em;
+        }
+        .header h1 { 
+            color: #333;
+            font-size: 1.8em;
+            margin-bottom: 0.5em;
+        }
+        .header p {
+            color: #666;
+            font-size: 0.95em;
+        }
+        .input-section {
+            margin-bottom: 2em;
+        }
+        .input-section label {
+            display: block;
+            color: #333;
+            font-weight: 600;
+            margin-bottom: 0.8em;
+            font-size: 1em;
+        }
+        .input-section textarea {
+            width: 100%;
+            padding: 1em;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1em;
+            font-family: inherit;
+            resize: vertical;
+            min-height: 100px;
+            transition: border-color 0.3s;
+        }
+        .input-section textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        .help-text {
+            font-size: 0.85em;
+            color: #666;
+            margin-top: 0.5em;
+        }
+        button {
+            width: 100%;
+            padding: 1em;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.3s, box-shadow 0.3s;
+            margin-bottom: 1em;
+        }
+        button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 20px rgba(102, 126, 234, 0.4);
+        }
+        .matches-section {
+            margin-top: 2em;
+            padding-top: 2em;
+            border-top: 2px solid #eee;
+        }
+        .matches-section h3 {
+            color: #333;
+            margin-bottom: 1em;
+            font-size: 1.2em;
+        }
+        .matches-info {
+            background: #e7f3ff;
+            border-left: 4px solid #667eea;
+            padding: 1em;
+            border-radius: 8px;
+            margin-bottom: 1em;
+            font-size: 0.95em;
+            color: #333;
+        }
+        .symptom-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1em;
+            margin-bottom: 1.5em;
+        }
+        .symptom-checkbox {
+            display: flex;
+            align-items: center;
+            background: #f8f9fa;
+            padding: 1em;
+            border-radius: 8px;
+            border: 2px solid transparent;
+            transition: all 0.3s;
+        }
+        .symptom-checkbox:has(input:checked) {
+            background: #e7f3ff;
+            border-color: #667eea;
+        }
+        .symptom-checkbox input {
+            margin-right: 0.8em;
+            width: 18px;
+            height: 18px;
+            cursor: pointer;
+            accent-color: #667eea;
+        }
+        .symptom-checkbox label {
+            margin: 0;
+            font-weight: 400;
+            cursor: pointer;
+            flex: 1;
+        }
+        .no-matches {
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            padding: 1em;
+            border-radius: 8px;
+            color: #856404;
+        }
+        .nav-buttons {
+            display: flex;
+            gap: 1em;
+            margin-top: 2em;
+        }
+        .nav-buttons a {
+            flex: 1;
+            text-decoration: none;
+        }
+        .btn-secondary {
+            width: 100%;
+            background: #6c757d;
+            padding: 0.8em;
+            border-radius: 8px;
+            color: white;
+            text-align: center;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+        .btn-secondary:hover {
+            background: #5a6268;
+            transform: translateY(-2px);
+        }
+        .diagnose-btn {
+            width: 100%;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📝 Describe Your Symptoms</h1>
+            <p>Tell us what you're experiencing in your own words</p>
+        </div>
+
+        <form method="post">
+            <div class="input-section">
+                <label for="description">What symptoms are you experiencing?</label>
+                <textarea 
+                    id="description" 
+                    name="description" 
+                    placeholder="Example: I have a headache, fever, and cough..."
+                    required>{{ user_input or '' }}</textarea>
+                <div class="help-text">💡 Just describe what you're feeling. We'll match it to medical terms.</div>
+            </div>
+            <button type="submit">🔍 Find Matching Symptoms</button>
+        </form>
+
+        {% if user_input %}
+            <div class="matches-section">
+                <h3>Matching Symptoms</h3>
+                
+                {% if matched %}
+                    <div class="matches-info">
+                        Found <strong>{{ matched|length }} matching symptom(s)</strong> based on your description. 
+                        Check the ones that apply to you:
+                    </div>
+                    
+                    <form method="post" action="{{ url_for('diagnose_from_describe') }}">
+                        <div class="symptom-grid">
+                            {% for symptom in matched %}
+                                <div class="symptom-checkbox">
+                                    <input type="checkbox" id="sym_{{ loop.index }}" name="symptoms" value="{{ symptom }}">
+                                    <label for="sym_{{ loop.index }}">{{ symptom.replace('_', ' ') }}</label>
+                                </div>
+                            {% endfor %}
+                        </div>
+                        <button type="submit" class="diagnose-btn">✅ Get Diagnosis</button>
+                    </form>
+                {% else %}
+                    <div class="no-matches">
+                        ⚠️ No symptoms matched your description. Try using different keywords like:
+                        <br><br>
+                        <strong>Common terms:</strong> fever, cough, pain, nausea, weakness, rash, itching, swelling, 
+                        headache, dizziness, numbness, bleeding, etc.
+                    </div>
+                {% endif %}
+            </div>
+        {% endif %}
+
+        <div class="nav-buttons">
+            <a href="{{ url_for('chat') }}">
+                <button type="button" class="btn-secondary">💬 Use Interactive Chat</button>
+            </a>
+            <a href="{{ url_for('index') }}">
+                <button type="button" class="btn-secondary">📋 Use Form Mode</button>
+            </a>
+        </div>
+    </div>
+</body>
+</html>
